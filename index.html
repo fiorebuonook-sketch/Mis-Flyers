@@ -347,6 +347,7 @@ dialog::backdrop{background:rgba(0,8,30,.62);backdrop-filter:blur(10px);-webkit-
 
 <script>
 {
+const V='20261130'; // versión de imágenes: cambiar al actualizar flyers
 const D=[{"id":"420531106-41","slug":"venta-dpto-3-amb-con-cochera-balcon-apto-credito","titulo":"Departamento 3 ambientes","op":"Venta","tipo":"Departamento","precio":"USD 149.000","per":"","dir":"Av. Adolfo Alsina 100","zona":"Banfield · Lomas de Zamora","f":["2 dormitorios","1 baño + toilette","Cochera cubierta","62 m² · 9.º piso","Piscina y SUM","Apto crédito"],"n":41},{"id":"420531106-42","slug":"local-comercial-en-venta-centro-comercial-wilde","titulo":"Local comercial","op":"Venta","tipo":"Comercial","precio":"USD 40.000","per":"","dir":"Las Flores 1600","zona":"Wilde · Avellaneda","f":["10 m² cubiertos","Medidas 5 × 2 m","En centro comercial","Ideal emprendimiento"],"n":42},{"id":"420531106-40","slug":"venta-casa-7-amb-cochera-jardin-y-quincho","titulo":"Casa 7 ambientes","op":"Venta","tipo":"Casa","precio":"USD 270.000","per":"","dir":"José Evaristo Uriburu 4200","zona":"Ezpeleta Este · Quilmes","f":["6 dormitorios","4 baños + toilette","Cochera","281 m² cub. · 319 m² lote","Jardín y quincho","Ofrece financiación"],"n":40},{"id":"420531106-39","slug":"casa-4-amb-local-cochera-jardin-apto-credito","titulo":"Casa 4 ambientes + local","op":"Venta","tipo":"Casa","precio":"USD 58.000","per":"","dir":"José Matías Zapiola 100","zona":"Villa Vatteone · Florencio Varela","f":["3 dormitorios","1 baño","2 cocheras","Local de 41 m²","117 m² cub. · 225 m² lote","Apto crédito"],"n":39},{"id":"420531106-36","slug":"alquiler-casa-7-amb-cochera-jardin-y-quincho","titulo":"Casa 7 ambientes","op":"Alquiler","tipo":"Casa","precio":"$ 1.700.000","per":"/ mes","dir":"José Evaristo Uriburu 4200","zona":"Ezpeleta Este · Quilmes","f":["6 dormitorios","4 baños + toilette","Cochera","281 m² cubiertos","Jardín y quincho","Aire acondicionado"],"n":36},{"id":"420531106-34","slug":"alquiler-galpon-con-herramientas-incluidas-lanus","titulo":"Galpón / Taller con herramientas","op":"Alquiler","tipo":"Comercial","precio":"$ 2.000.000","per":"/ mes","dir":"Juncal 3700","zona":"Monte Chingolo · Lanús","f":["400 m² de terreno","Herramientas incluidas","Apto pintura automotriz","Acceso vehicular","1 baño","Muy buena iluminación"],"n":34},{"id":"420531106-27","slug":"venta-dpto-2-amb-en-wilde-apto-credito","titulo":"Departamento 2 ambientes","op":"Venta","tipo":"Departamento","precio":"USD 53.000","per":"","dir":"Emilio Zola 5800","zona":"Wilde · Avellaneda","f":["1 dormitorio","1 baño completo","40 m² cubiertos","1.º piso","Cocina separada","Apto crédito"],"n":27},{"id":"420531106-22","slug":"venta-casa-5-amb-con-piscina-nuevo-quilmes","titulo":"Casa 5 ambientes con piscina","op":"Venta","tipo":"Casa","precio":"USD 950.000","per":"","dir":"Av. Caseros 1700","zona":"Nuevo Quilmes · Quilmes","f":["4 dorm. (3 en suite)","5 baños","Piscina y parque","Quincho con parrilla","330 m² cub. · 665 m² lote","Seguridad"],"n":22},{"id":"420531106-2","slug":"casa-5-ambientes-con-cochera-en-sarandi","titulo":"Casa 5 ambientes","op":"Venta","tipo":"Casa","precio":"USD 75.000","per":"","dir":"General Arredondo 2900","zona":"Sarandí · Avellaneda","f":["4 dormitorios","3 baños","Cochera","221 m² totales","Jardín con parrilla","Terraza"],"n":2}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -369,7 +370,7 @@ $('#ord').onchange=e=>{st.ord=e.target.value;render()};
 const num=x=>+x.precio.replace(/\D/g,'')*(x.precio.startsWith('USD')?1000:1);
 const newest=[...D].sort((a,b)=>b.n-a.n)[0];
 const tag=x=>`<span class="op ${x.op==='Alquiler'?'alq':''}">${x.op==='Venta'?'VENTA':'ALQUILER'}</span>`;
-$('#feat').innerHTML=`<img src="${esc(newest.id)}_foto.jpg" alt=""><div class="tx"><span class="rib">NUEVA · ID ${esc(newest.id)}</span><div class="t">${esc(newest.titulo)}</div><div class="p">${esc(precio(newest))}</div><div class="l">${esc(newest.dir)} · ${esc(newest.zona)}</div></div>`;
+$('#feat').innerHTML=`<img src="${esc(newest.id)}_foto.jpg?v=20261130" alt=""><div class="tx"><span class="rib">NUEVA · ID ${esc(newest.id)}</span><div class="t">${esc(newest.titulo)}</div><div class="p">${esc(precio(newest))}</div><div class="l">${esc(newest.dir)} · ${esc(newest.zona)}</div></div>`;
 $('#feat').setAttribute('aria-label','Ver flyer '+newest.id);
 $('#feat').onclick=()=>open(newest);
 function render(){
@@ -379,7 +380,7 @@ function render(){
  L.sort(st.ord==='new'?(a,b)=>b.n-a.n:st.ord==='lo'?(a,b)=>num(a)-num(b):(a,b)=>num(b)-num(a));
  $('#fw').hidden=!!(q||st.tipo||st.op!=='Todos');
  $('#count').textContent=L.length===1?'1 flyer':L.length+' flyers';
- $('#grid').innerHTML=L.length?L.map(x=>`<article class="card"><button class="ph" type="button" data-id="${esc(x.id)}" aria-label="Ver flyer ${esc(x.id)}"><img loading="lazy" src="${esc(x.id)}_foto.jpg" alt="">${tag(x)}<span class="pr">${esc(precio(x))}</span></button>
+ $('#grid').innerHTML=L.length?L.map(x=>`<article class="card"><button class="ph" type="button" data-id="${esc(x.id)}" aria-label="Ver flyer ${esc(x.id)}"><img loading="lazy" src="${esc(x.id)}_foto.jpg?v=20261130" alt="">${tag(x)}<span class="pr">${esc(precio(x))}</span></button>
   <div class="inf"><span class="id">ID ${esc(x.id)}</span><div class="tt">${esc(x.titulo)}</div><div class="lc">${esc(x.dir)} · ${esc(x.zona)}</div><div class="ft">${x.f.slice(0,3).map(f=>`<span>${esc(f)}</span>`).join('')}</div>
   <a class="wa" data-id="${esc(x.id)}" href="${esc(waLink(x))}" target="_blank" rel="noopener">${WA}Compartir</a></div></article>`).join('')
   :'<div class="empty"><b style="color:var(--ink);font-size:17px">Sin resultados</b><br>Probá con otro ID, calle o zona.</div>';
@@ -387,14 +388,14 @@ function render(){
 }
 $('#q').oninput=e=>{st.q=e.target.value;render()};
 const dlg=$('#dlg');let cur=null,downloads=null;
-function open(x){cur=x;$('#big').src=x.id+'.jpg';$('#big').alt='Flyer '+x.titulo+' · ID '+x.id;$('#dId').textContent='ID '+x.id;$('#dT').textContent=x.titulo+' · '+precio(x);$('#dL').textContent=x.dir+' · '+x.zona;$('#dWa').href=waLink(x);$('#ficha').href=ficha(x);$('#dTxt').textContent=texto(x);$('#msg').textContent='Descargá el flyer y adjuntalo en el chat de WhatsApp.';try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+function open(x){cur=x;$('#big').src=x.id+'.jpg?v='+V;$('#big').alt='Flyer '+x.titulo+' · ID '+x.id;$('#dId').textContent='ID '+x.id;$('#dT').textContent=x.titulo+' · '+precio(x);$('#dL').textContent=x.dir+' · '+x.zona;$('#dWa').href=waLink(x);$('#ficha').href=ficha(x);$('#dTxt').textContent=texto(x);$('#msg').textContent='Descargá el flyer y adjuntalo en el chat de WhatsApp.';try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 $('#close').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#dWa').target='_blank';$('#ficha').target='_blank';
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(texto(cur));$('#msg').textContent='Texto copiado.';toast('Texto copiado ✓')}catch(e){$('#msg').textContent='No se pudo copiar: mantené apretado el texto para copiarlo.'}};
 $('#dl').onclick=async()=>{if(!cur)return;const m=$('#msg');
  if(!downloads){m.textContent='Mantené apretada la imagen del flyer para guardarla.';return}
- try{const b=await fetch(cur.id+'.jpg').then(r=>r.blob());await downloads.save({filename:'Flyer_'+cur.id+'.jpg',data:b});m.textContent='Listo, flyer descargado.';toast('Flyer descargado ✓')}
+ try{const b=await fetch(cur.id+'.jpg?v='+V).then(r=>r.blob());await downloads.save({filename:'Flyer_'+cur.id+'.jpg',data:b});m.textContent='Listo, flyer descargado.';toast('Flyer descargado ✓')}
  catch(e){m.textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo descargar: mantené apretada la imagen para guardarla.'}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'}):null;
@@ -410,7 +411,7 @@ window.shareFile=async(f,text,wa,waText)=>{try{if(navigator.canShare&&navigator.
  if(wa&&!downloads){try{window.open('https://wa.me/'+(waText?'?text='+encodeURIComponent(waText):''),'_blank')}catch(e){}}};
 // compartir flyer con imagen cuando el teléfono lo permite
 const canFiles=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.jpg',{type:'image/jpeg'})]}))}catch(e){return false}})();
-const blobs={};const getB=x=>blobs[x.id]??=fetch(x.id+'.jpg').then(r=>r.blob());
+const blobs={};const getB=x=>blobs[x.id]??=fetch(x.id+'.jpg?v='+V).then(r=>r.blob());
 document.addEventListener('click',async e=>{const a=e.target.closest('.wa,#dWa');if(!a||!canFiles)return;const id=a.dataset.id||(cur&&cur.id);const x=D.find(p=>p.id===id);if(!x)return;
  e.preventDefault();try{const b=await getB(x);await navigator.share({files:[new File([b],'Flyer_'+x.id+'.jpg',{type:'image/jpeg'})],text:texto(x)})}catch(err){if(!err||err.name!=='AbortError')location.href=waLink(x)}},true);
 function route(){const h=location.hash;const cli=h==='#contacto';document.body.classList.toggle('client',cli);
