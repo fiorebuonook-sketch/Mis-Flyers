@@ -120,7 +120,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .rh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--blue);margin-bottom:6px}
 .rh span{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--mute)}.rh b{font-size:clamp(22px,4vw,28px);font-weight:900;color:var(--blue);white-space:nowrap}
 .crow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-.crow small{display:block;color:var(--mute);font-size:12px}.crow b{white-space:nowrap}.crow.neg b{color:var(--red)}
+.crow strong{font-weight:800}.crow small{display:block;color:var(--mute);font-size:12px}.crow b{white-space:nowrap}.crow.neg b{color:var(--red)}
 .cempty{color:var(--mute);font-size:13px;margin:10px 0}
 .rbar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:14px 0 8px;background:var(--line)}
 .rbar i:first-child{background:#000E35}.rbar i:last-child{background:linear-gradient(90deg,#2B63FF,#0043FF)}
@@ -293,6 +293,7 @@ dialog::backdrop{background:rgba(0,8,30,.62);backdrop-filter:blur(10px);-webkit-
   </div></div><div>
   <div class="res"><div class="rh"><span>INQUILINO PAGA</span><b id="t1">$ 0</b></div><div id="r1"></div><div id="rp1"></div><p class="nt">El reparto se calcula sobre los honorarios sin IVA.</p></div>
   <div class="res"><div class="rh"><span>PROPIETARIO PAGA</span><b id="t1o">$ 0</b></div><div id="r1o"></div><div id="rp1o"></div></div>
+  <div class="res" hidden><div id="tr1"></div><p class="nt">Suma de las dos puntas (inquilino y propietario).</p></div>
  </div></div></div>
  <div id="cVen" hidden><div class="cgrid"><div>
   <div class="cc"><h3><i>1</i>Operación</h3>
@@ -305,6 +306,7 @@ dialog::backdrop{background:rgba(0,8,30,.62);backdrop-filter:blur(10px);-webkit-
   <div class="res"><div class="rh"><span>VENDEDOR PAGA</span><b id="t2v">US$ 0</b></div><div id="r2v"></div></div>
   <div class="total2"><span>TOTAL HONORARIOS</span><b id="t2">US$ 0</b></div>
   <div class="res"><div id="rp2"></div><p class="nt">Reparto calculado sobre los honorarios sin IVA.</p></div>
+  <div class="res" hidden><div id="tr2"></div></div>
  </div></div></div>
  <details class="cc"><summary>Datos para el comprobante</summary>
   <label class="fl" for="cli">Nombre del cliente</label><input class="txt" id="cli" placeholder="Ej: Ana Pérez">

@@ -46,7 +46,9 @@ function calc(){
   $('r2c').innerHTML=rows(sb.lines,U);$('t2c').textContent=money(sb.tot,U);$('r2v').innerHTML=rows(ss.lines,U);$('t2v').textContent=money(ss.tot,U);
   $('t2').textContent=money(sb.tot+ss.tot,U);rep('rp2',net,U);
   D.ven={title:'Compra y venta',cur:U,extra:[['Valor de la propiedad',money(p,U)]],sections:[sb,ss],reparto:[mk('Reparto · honorarios sin IVA',net)].filter(g=>g.base>0)};
-  for(const k in D)D[k].totAg=D[k].reparto.reduce((t,g)=>t+g.a,0);
+  for(const k in D){D[k].totAg=D[k].reparto.reduce((t,g)=>t+g.a,0);D[k].totOf=D[k].reparto.reduce((t,g)=>t+g.o,0)}
+  const a=plan().ag,tsum=(id,x,cur)=>{$(id).innerHTML=x.totAg+x.totOf>0?`<div class="rh"><span>TOTAL DEL REPARTO · ${plan().n.toUpperCase()}</span></div><div class="crow"><div>Total para la oficina<small>${100-a}% de los honorarios sin IVA</small></div><b>${money(x.totOf,cur)}</b></div><div class="crow"><div><strong>Total para el agente</strong><small>${a}% de los honorarios sin IVA</small></div><b style="color:var(--blue)">${money(x.totAg,cur)}</b></div>`:'';$(id).parentElement.hidden=!(x.totAg+x.totOf>0)};
+  tsum('tr1',D.alq,c);tsum('tr2',D.ven,U);
   $('bt1l').textContent=st.tab==='alq'?'Al inquilino':'Al comprador';$('bt2l').textContent=st.tab==='alq'?'Al propietario':'Al vendedor';
 }
 // imagen para WhatsApp (estilo RE/MAX)
@@ -58,7 +60,7 @@ async function render(d){
   const logo=await window.__logoImg();
   const secs=d.sections.map(s=>({name:s.name,tot:s.tot,L:s.lines.filter(r=>r.v>0)})).filter(s=>s.tot>0);
   let H=520+d.info.length*58+20;secs.forEach(s=>{H+=50;s.L.forEach(r=>H+=r.s?106:84);H+=146});
-  if(d.reparto){d.reparto.forEach(()=>H+=50+84*3+36);H+=146}H+=170;
+  if(d.reparto){d.reparto.forEach(()=>H+=50+84*3+36);H+=292}H+=170;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle=BG;c.fillRect(0,0,W,H);
   const g=c.createLinearGradient(0,0,W,320);g.addColorStop(0,NV);g.addColorStop(1,'#00187A');c.fillStyle=g;c.fillRect(0,0,W,320);
@@ -82,7 +84,10 @@ async function render(d){
   if(d.reparto){d.reparto.forEach(g=>{c.textAlign='left';c.fillStyle=BL;c.font='800 24px '+F;ls(c,'6px');c.fillText(g.name.toUpperCase(),X,y+30);ls(c,'0px');y+=50;
       [['Honorarios cobrados',g.base,0],[g.lo,g.o,0],[g.la,g.a,1]].forEach(r=>{c.textAlign='left';c.fillStyle=TX;c.font=(r[2]?'800 ':'500 ')+'30px '+F;c.fillText(r[0],X,y+38);
         c.textAlign='right';c.font=(r[2]?'800 ':'600 ')+'32px '+F;c.fillText(money(r[1],d.cur),R,y+38);c.fillStyle=LN;c.fillRect(X,y+70,R-X,2);y+=84});y+=36});
-    c.fillStyle=RD;c.fillRect(X,y+10,R-X,4);c.textAlign='left';c.fillStyle=MUT;c.font='700 22px '+F;ls(c,'5px');c.fillText('TOTAL PARA EL AGENTE',X,y+70);ls(c,'0px');
+    const pa=d.reparto[0]?d.reparto[0].la.match(/\d+/)[0]:'';
+    c.fillStyle=NV;c.fillRect(X,y+10,R-X,4);c.textAlign='left';c.fillStyle=MUT;c.font='700 22px '+F;ls(c,'5px');c.fillText('TOTAL PARA LA OFICINA · '+(100-pa)+'%',X,y+70);ls(c,'0px');
+    c.textAlign='right';c.fillStyle=NV;c.font='900 58px '+F;c.fillText(money(d.totOf,d.cur),R,y+80);y+=146;
+    c.fillStyle=RD;c.fillRect(X,y+10,R-X,4);c.textAlign='left';c.fillStyle=MUT;c.font='700 22px '+F;ls(c,'5px');c.fillText('TOTAL PARA EL AGENTE · '+pa+'%',X,y+70);ls(c,'0px');
     c.textAlign='right';c.fillStyle=BL;c.font='900 58px '+F;c.fillText(money(d.totAg,d.cur),R,y+80);y+=146}
   y+=40;c.textAlign='center';c.fillStyle=MUT;c.font='500 22px '+F;c.fillText('Valores estimados. Confirmá los montos finales con tu agente.',W/2,y+24);
   if(d.ag){c.fillStyle=NV;c.font='700 27px '+F;c.fillText('Preparado por '+fit(c,d.ag,700),W/2,y+70)}
@@ -96,7 +101,7 @@ function send(idx,internal){calc();const x=D[st.tab];const secs=idx==null?x.sect
   const info=[],cli=$('cli').value.trim(),dir=$('cdir').value.trim(),ag=$('cag').value.trim();
   if(cli)info.push(['Para',cli]);if(dir)info.push(['Propiedad',dir]);info.push(...x.extra);
   const n=(internal?'liquidacion-completa':'honorarios')+'.png';
-  draw({title:ttl,sections:secs,reparto:internal?x.reparto:null,totAg:x.totAg,internal,cur:x.cur,info,ag}).then(b=>window.shareFile(new File([b],n,{type:'image/png'}),ttl,!internal))}
+  draw({title:ttl,sections:secs,reparto:internal?x.reparto:null,totAg:x.totAg,totOf:x.totOf,internal,cur:x.cur,info,ag}).then(b=>window.shareFile(new File([b],n,{type:'image/png'}),ttl,!internal))}
 $('bt1').onclick=()=>send(0);$('bt2').onclick=()=>send(1);$('btL').onclick=()=>send(null,true);
 paint();calc();
 })();
